@@ -86,7 +86,7 @@ export default function CheckYourCommunityInPage({
                     onSubmit={e => e.preventDefault()}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white/80 backdrop-blur-md p-8 rounded-2xl border border-sky-100 shadow-[0_8px_40px_rgba(212,156,7,0.06)] space-y-6"
+                    className="bg-white/80 backdrop-blur-md p-5 sm:p-8 rounded-2xl border border-sky-100 shadow-[0_8px_40px_rgba(212,156,7,0.06)] space-y-6"
                 >
                     {/* Step Progress Bar */}
                     <div className="flex gap-2 w-full mb-2">

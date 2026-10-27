@@ -59,3 +59,28 @@ export async function toggleHideProfile(id: string, isHidden: boolean) {
     revalidatePath('/communities')
     return { success: true }
 }
+
+export async function deleteJoinRequest(id: string) {
+    const supabase = await createClient()
+
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user || user.email !== ADMIN_EMAIL) {
+        throw new Error('Unauthorized')
+    }
+
+    const { error } = await supabase
+        .from('community_join_requests')
+        .delete()
+        .eq('id', id)
+
+    if (error) {
+        console.error('Error deleting join request:', error)
+        return { error: error.message }
+    }
+
+    revalidatePath('/admin')
+    return { success: true }
+}

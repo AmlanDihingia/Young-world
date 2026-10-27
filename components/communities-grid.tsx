@@ -39,20 +39,20 @@ export default function CommunitiesGrid({ initialCommunities, error }: { initial
     })
 
     return (
-        <section className="py-16 md:py-24">
+        <section className="py-8 sm:py-12 md:py-20">
             <div className="container mx-auto px-4 md:px-6 max-w-7xl">
                 
                 {/* Search Bar */}
-                <div className="mb-12 max-w-2xl mx-auto relative">
-                    <div className="relative flex items-center w-full h-14 rounded-full focus-within:shadow-lg bg-white overflow-hidden border border-gray-200 transition-shadow">
-                        <div className="grid place-items-center h-full w-12 text-gray-400">
-                            <Search className="w-5 h-5" />
+                <div className="mb-8 md:mb-12 max-w-2xl mx-auto relative">
+                    <div className="relative flex items-center w-full h-12 sm:h-14 rounded-full focus-within:shadow-lg bg-white overflow-hidden border border-gray-200 transition-shadow">
+                        <div className="grid place-items-center h-full w-10 sm:w-12 text-gray-400">
+                            <Search className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                         <input
-                            className="peer h-full w-full outline-none text-sm text-gray-700 pr-4 bg-transparent font-medium"
+                            className="peer h-full w-full outline-none text-xs sm:text-sm text-gray-700 pr-4 bg-transparent font-medium truncate placeholder:text-gray-400"
                             type="text"
                             id="search"
-                            placeholder="Search by community name, city, country, or type..."
+                            placeholder="Search communities, city, country, or category..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
@@ -60,7 +60,7 @@ export default function CommunitiesGrid({ initialCommunities, error }: { initial
                 </div>
 
                 {/* Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                     {filteredCommunities.map((community) => {
                         const name = community.community_type ? community.community_type : (community.full_name || 'Anonymous Creator');
                         const location = [community.city, community.country].filter(Boolean).join(', ');
@@ -71,7 +71,7 @@ export default function CommunitiesGrid({ initialCommunities, error }: { initial
                         const slug = name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
                         return (
-                            <Link href={`/community/${slug}`} key={community.id} className="bg-white rounded-[24px] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col hover:-translate-y-1 hover:shadow-md transition-all group">
+                            <Link href={`/community/${slug}`} prefetch={false} key={community.id} className="bg-white rounded-[20px] sm:rounded-[24px] p-5 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col hover:-translate-y-1 hover:shadow-md transition-all group">
                                 <div className="text-4xl mb-4 group-hover:scale-110 transition-transform origin-left">{flag}</div>
                                 <h3 className="text-xl font-bold text-[#222222] mb-2 leading-tight">
                                     {name}

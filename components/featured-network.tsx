@@ -69,7 +69,8 @@ export default function FeaturedNetwork({ foundingCommunities, totalCommunities 
       {/* Featured Community (Left) */}
       <Link 
         href={`/community/${featuredSlug}`} 
-        className={`flex-1 bg-[#2C1A14] text-white rounded-[24px] p-8 md:p-12 shadow-sm flex flex-col items-start justify-end min-h-[400px] lg:min-h-[500px] hover:shadow-md transition-all duration-300 group relative overflow-hidden ${isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}
+        prefetch={false}
+        className={`flex-1 bg-[#2C1A14] text-white rounded-[24px] p-6 sm:p-8 md:p-12 shadow-sm flex flex-col items-start justify-end min-h-[340px] sm:min-h-[400px] lg:min-h-[500px] hover:shadow-md transition-all duration-300 group relative overflow-hidden ${isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}
       >
         {featured.community_photo_url && (
             <div className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none">
@@ -77,11 +78,12 @@ export default function FeaturedNetwork({ foundingCommunities, totalCommunities 
             </div>
         )}
         <div className="relative z-10 w-full mt-auto">
-          <p className="text-[#F2B04E] font-bold text-[10px] uppercase tracking-widest flex items-center gap-2 mb-3">
-            <span>{featuredFlag}</span> {featuredLocationStr} - {featuredCategory.toUpperCase()} - FEATURED
+          <p className="text-[#F2B04E] font-bold text-[10px] uppercase tracking-widest flex items-center gap-2 mb-3 truncate">
+            <span className="shrink-0">{featuredFlag}</span>
+            <span className="truncate">{featuredLocationStr} — {featuredCategory.toUpperCase()} — FEATURED</span>
           </p>
-          <h3 className="text-4xl md:text-5xl font-serif font-bold mb-4">{featuredName}</h3>
-          <p className="text-gray-300 font-medium line-clamp-3 mb-2 leading-relaxed">
+          <h3 className="text-2xl sm:text-4xl md:text-5xl font-serif font-bold mb-3 leading-tight">{featuredName}</h3>
+          <p className="text-gray-300 font-medium line-clamp-2 sm:line-clamp-3 mb-2 leading-relaxed text-sm sm:text-base">
             {featured.story || 'A room full of strangers becomes a room full of friends.'}
           </p>
         </div>
@@ -102,23 +104,25 @@ export default function FeaturedNetwork({ foundingCommunities, totalCommunities 
           return (
             <Link 
               href={`/community/${slug}`} 
+              prefetch={false}
               key={c.id} 
-              className={`bg-white border rounded-[16px] p-4 flex items-center gap-4 hover:-translate-y-0.5 hover:shadow-sm transition-all text-slate-800 ${isActive ? 'border-[#C49232] shadow-sm' : 'border-gray-200'}`}
+              className={`bg-white border rounded-[16px] p-3 sm:p-4 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-sm transition-all text-slate-800 ${isActive ? 'border-[#C49232] shadow-sm' : 'border-gray-200'}`}
             >
               {c.community_photo_url ? (
-                <img src={c.community_photo_url} alt={name} className={`w-12 h-12 rounded-full object-cover shrink-0 shadow-sm border bg-white transition-colors ${isActive ? 'border-[#C49232]' : 'border-gray-100'}`} />
+                <img src={c.community_photo_url} alt={name} className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover shrink-0 shadow-sm border bg-white transition-colors ${isActive ? 'border-[#C49232]' : 'border-gray-100'}`} />
               ) : (
-                <div className={`w-12 h-12 rounded-full text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-inner transition-colors ${isActive ? 'bg-[#C49232]' : 'bg-[#4A3B32]'}`}>
+                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-inner transition-colors ${isActive ? 'bg-[#C49232]' : 'bg-[#4A3B32]'}`}>
                   {initials}
                 </div>
               )}
               <div className="flex flex-col flex-1 min-w-0">
-                <h4 className="font-bold text-[15px] truncate">{name}</h4>
-                <p className="text-xs text-gray-500 font-medium flex items-center gap-1.5 truncate mt-0.5">
-                  <span className="text-sm">{flag}</span> {loc}
+                <h4 className="font-bold text-[14px] sm:text-[15px] truncate">{name}</h4>
+                <p className="text-xs text-gray-500 font-medium flex items-center gap-1 truncate mt-0.5">
+                  <span className="text-sm shrink-0">{flag}</span>
+                  <span className="truncate">{loc}</span>
                 </p>
               </div>
-              <div className="text-[10px] font-bold text-[#D67138] uppercase tracking-widest shrink-0 ml-4 hidden sm:block">
+              <div className="text-[10px] font-bold text-[#D67138] uppercase tracking-widest shrink-0 ml-2 hidden sm:block">
                 {category}
               </div>
             </Link>

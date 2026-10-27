@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Calendar, MapPin, Users, Ticket } from "lucide-react";
 
 import { createClient } from '@/utils/supabase/server';
 import JoinCommunityModal from '@/components/join-community-modal';
+import RsvpModal from '@/components/rsvp-modal';
 
 import flagsData from '@/utils/flags.json';
 
@@ -117,16 +119,33 @@ type Props = {
 
 const normalizeSlug = (str: string) => str.toLowerCase().replace(/[^a-z0-9]/g, '');
 
+// Revalidate every 60 seconds for fast ISR cached delivery
+export const revalidate = 60;
+
 export default async function CommunityPage(props: Props) {
   const params = await props.params;
   const cleanParamsSlug = normalizeSlug(params.slug);
   
-  // 1. Fetch from Supabase FIRST so inputs from admin dashboard always take precedence
+  // 1. Fetch profiles & events in PARALLEL to eliminate sequential waterfalls
   const supabase = await createClient();
-  const { data: profiles } = await supabase
-    .from('profiles')
-    .select('*')
-    .or('is_hidden.is.null,is_hidden.eq.false');
+
+  const [profilesResult, eventsResult] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('id, full_name, community_type, country, community_role, story, community_insta, social_url, participation_size, community_photo_url, what_we_love_most, proudest_moment, featured_reel, cover_photo_url, city, community_facebook')
+      .or('is_hidden.is.null,is_hidden.eq.false'),
+    supabase
+      .from('events')
+      .select('*, rsvps(id)')
+      .eq('community_slug', cleanParamsSlug)
+      .eq('is_published', true)
+      .gte('event_date', new Date().toISOString())
+      .order('event_date', { ascending: true })
+      .limit(5)
+  ]);
+
+  const profiles = profilesResult.data;
+  const upcomingEvents = eventsResult.data;
 
   let community: any = null;
 
@@ -193,7 +212,7 @@ export default async function CommunityPage(props: Props) {
   return (
     <main className="min-h-screen bg-[#FDFBF7] text-foreground">
       {/* Hero */}
-      <section className="relative w-full pt-36 sm:pt-40 pb-20 border-b border-gray-200 bg-[#1E1B18] overflow-hidden">
+      <section className="relative w-full pt-28 sm:pt-36 md:pt-40 pb-12 sm:pb-16 md:pb-20 border-b border-gray-200 bg-[#1E1B18] overflow-hidden">
         {finalCoverPhoto ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -209,8 +228,8 @@ export default async function CommunityPage(props: Props) {
           <div className="absolute inset-0 bg-gradient-to-br from-[#2C1A14] via-[#1E1B18] to-[#141210] z-0" />
         )}
         <div className="container mx-auto px-4 md:px-6 max-w-5xl relative z-10">
-          <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-            <div className="w-24 h-24 md:w-32 md:h-32 bg-white rounded-full flex items-center justify-center text-4xl md:text-5xl shadow-sm border border-gray-100 shrink-0 overflow-hidden">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 bg-white rounded-full flex items-center justify-center text-3xl sm:text-4xl md:text-5xl shadow-sm border border-gray-100 shrink-0 overflow-hidden">
               {/* @ts-ignore - logo might not exist on all items yet */}
               {community.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -225,7 +244,7 @@ export default async function CommunityPage(props: Props) {
                   {community.category}
                 </span>
               </div>
-              <h1 className="text-4xl md:text-6xl font-black text-white tracking-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-black text-white tracking-tight break-words leading-tight">
                 {community.name}
               </h1>
             </div>
@@ -234,26 +253,71 @@ export default async function CommunityPage(props: Props) {
       </section>
 
       {/* Content */}
-      <section className="w-full py-16 bg-[#FDFBF7]">
+      <section className="w-full py-10 md:py-16 bg-[#FDFBF7]">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
             
-            <div className="md:col-span-2 space-y-12">
+            <div className="md:col-span-2 space-y-8 md:space-y-12">
               <div>
-                <h2 className="text-2xl font-bold text-[#222222] mb-6">About the Community</h2>
-                <p className="text-lg text-slate-600 leading-relaxed">
+                <h2 className="text-2xl font-bold text-[#222222] mb-4 md:mb-6">About the Community</h2>
+                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
                   {community.description}
                 </p>
               </div>
 
-              <div className="bg-white rounded-[24px] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100">
+              <div className="bg-white rounded-[20px] sm:rounded-[24px] p-5 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100">
                 <h3 className="text-xl font-bold text-[#222222] mb-4">Upcoming Events</h3>
-                <div className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                  <p className="text-gray-500 font-medium">No upcoming events listed yet.</p>
-                  <button className="mt-4 bg-[#222222] text-white px-6 py-2 rounded-full text-sm font-bold hover:bg-black transition-colors">
-                    Get Notified
-                  </button>
-                </div>
+                {upcomingEvents && upcomingEvents.length > 0 ? (
+                  <div className="space-y-4">
+                    {upcomingEvents.map((event: any) => {
+                      const rsvpCount = event.rsvps?.length ?? 0;
+                      const spotsLeft = event.capacity ? event.capacity - rsvpCount : null;
+                      return (
+                        <div key={event.id} className="bg-gray-50 rounded-2xl p-5 border border-gray-100 hover:border-[#C49232]/30 hover:shadow-md transition-all">
+                          {event.cover_photo_url && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={event.cover_photo_url} alt={event.title} className="w-full h-32 object-cover rounded-xl mb-4" />
+                          )}
+                          <h4 className="font-bold text-[#222222] text-base mb-2">{event.title}</h4>
+                          <div className="space-y-1.5 mb-4">
+                            <div className="flex items-center gap-2 text-slate-500 text-sm">
+                              <Calendar className="w-3.5 h-3.5 text-[#C49232] shrink-0" />
+                              <span>{new Date(event.event_date).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
+                            {event.location && (
+                              <div className="flex items-center gap-2 text-slate-500 text-sm">
+                                <MapPin className="w-3.5 h-3.5 text-[#C49232] shrink-0" />
+                                <span>{event.location}</span>
+                              </div>
+                            )}
+                            <div className="flex items-center gap-2 text-slate-500 text-sm">
+                              <Users className="w-3.5 h-3.5 text-[#C49232] shrink-0" />
+                              <span>
+                                {rsvpCount} registered
+                                {event.capacity ? ` · ${event.capacity - rsvpCount} spots left` : ''}
+                              </span>
+                            </div>
+                          </div>
+                          {event.description && (
+                            <p className="text-sm text-slate-500 mb-4 line-clamp-2">{event.description}</p>
+                          )}
+                          <RsvpModal
+                            eventId={event.id}
+                            eventTitle={event.title}
+                            eventDate={event.event_date}
+                            eventLocation={event.location}
+                            eventSlug={event.slug}
+                            spotsLeft={spotsLeft}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                    <p className="text-gray-500 font-medium">No upcoming events listed yet.</p>
+                  </div>
+                )}
               </div>
 
               {/* Mobile-only Community Info — shown right below Upcoming Events */}

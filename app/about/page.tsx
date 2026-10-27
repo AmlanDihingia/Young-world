@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function AboutUsPage() {
   return (
-    <main className="min-h-screen bg-slate-50 py-32 relative overflow-hidden">
+    <main className="min-h-screen bg-slate-50 pt-28 pb-16 sm:py-32 relative overflow-hidden">
         {/* Subtle decorative background elements */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
             <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-sky-200/30 rounded-full blur-[120px]"></div>
@@ -16,24 +16,24 @@ export default function AboutUsPage() {
         </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100 p-8 sm:p-12 md:p-16">
-            <div className="text-center mb-12 border-b border-slate-100 pb-10">
-                <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-4 font-display uppercase tracking-tight">About Us</h1>
-                <p className="text-slate-500 font-medium text-lg">Real people. A real company. One promise.</p>
+        <div className="bg-white rounded-2xl sm:rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100 p-5 sm:p-8 md:p-16">
+            <div className="text-center mb-8 sm:mb-12 border-b border-slate-100 pb-8 sm:pb-10">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 mb-3 sm:mb-4 font-display uppercase tracking-tight">About Us</h1>
+                <p className="text-slate-500 font-medium text-base sm:text-lg">Real people. A real company. One promise.</p>
             </div>
 
             <div className="prose prose-slate prose-lg md:prose-xl max-w-none text-slate-600">
-                <p className="text-slate-800 font-medium text-xl md:text-2xl leading-relaxed mb-16 text-center">
+                <p className="text-slate-800 font-medium text-lg sm:text-xl md:text-2xl leading-relaxed mb-10 sm:mb-16 text-center">
                     Young World is building <span className="text-sky-600 font-bold">The World's Biggest Friendship Roll Call</span> — a global Friendship Day tradition where communities check in together so nobody gets left out. Here's exactly who we are.
                 </p>
 
-                <div className="space-y-16">
+                <div className="space-y-12 sm:space-y-16">
                     <section>
-                        <h2 className="text-3xl font-bold text-slate-900 mb-8 uppercase tracking-wide font-display border-b-2 border-sky-100 pb-4 inline-block">
+                        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-6 sm:mb-8 uppercase tracking-wide font-display border-b-2 border-sky-100 pb-3 sm:pb-4 inline-block">
                             The founder
                         </h2>
                         
-                        <div className="flex flex-col md:flex-row gap-8 items-start bg-slate-50 p-8 rounded-2xl border border-slate-100">
+                        <div className="flex flex-col md:flex-row gap-6 sm:gap-8 items-start bg-slate-50 p-5 sm:p-8 rounded-2xl border border-slate-100">
                             <div className="w-24 h-24 rounded-full bg-sky-100 flex-shrink-0 flex items-center justify-center text-3xl font-bold text-sky-600 overflow-hidden relative">
                                 {/* If there was an image, it would go here. Using initials as a fallback. */}
                                 UY

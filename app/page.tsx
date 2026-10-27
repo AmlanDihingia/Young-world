@@ -105,7 +105,7 @@ export default async function WaveTheWhite() {
               const initials = String(name).split(' ').map((n: string) => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
 
               return (
-                <Link href={`/community/${slug}`} key={`${community.id}-${idx}`} className="shrink-0 max-w-[300px] bg-white rounded-full p-2 pr-6 shadow-sm border border-gray-100 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer">
+                <Link href={`/community/${slug}`} prefetch={false} key={`${community.id}-${idx}`} className="shrink-0 max-w-[300px] bg-white rounded-full p-2 pr-6 shadow-sm border border-gray-100 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer">
                   {community.community_photo_url ? (
                     <img src={community.community_photo_url} alt={name} className="w-12 h-12 rounded-full object-cover shrink-0 shadow-sm border border-gray-100 bg-white" />
                   ) : (
@@ -137,7 +137,7 @@ export default async function WaveTheWhite() {
               const initials = String(name).split(' ').map((n: string) => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
 
               return (
-                <Link href={`/community/${slug}`} key={`copy-${community.id}-${idx}`} className="shrink-0 max-w-[300px] bg-white rounded-full p-2 pr-6 shadow-sm border border-gray-100 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer">
+                <Link href={`/community/${slug}`} prefetch={false} key={`copy-${community.id}-${idx}`} className="shrink-0 max-w-[300px] bg-white rounded-full p-2 pr-6 shadow-sm border border-gray-100 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer">
                   {community.community_photo_url ? (
                     <img src={community.community_photo_url} alt={name} className="w-12 h-12 rounded-full object-cover shrink-0 shadow-sm border border-gray-100 bg-white" />
                   ) : (
