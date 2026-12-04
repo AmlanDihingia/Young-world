@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calendar, MapPin, Users, Ticket } from "lucide-react";
@@ -122,6 +123,50 @@ const normalizeSlug = (str: string) => str.toLowerCase().replace(/[^a-z0-9]/g, '
 
 // Revalidate every 60 seconds for fast ISR cached delivery
 export const revalidate = 60;
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
+  const cleanParamsSlug = normalizeSlug(params.slug);
+
+  if (cleanParamsSlug === 'guluskateboardcommunity') {
+    const title = 'Gulu Skateboard Community — Local legends on four wheels';
+    const description =
+      'A grassroots skate crew in Gulu, Northern Uganda building confidence, discipline and joy for youth. Join the 4th Annual Unleashed Skate Contest on Dec 19 or support the crew.';
+    const url = 'https://www.youngworld.live/community/guluskateboardcommunity';
+
+    return {
+      title,
+      description,
+      alternates: {
+        canonical: url,
+      },
+      openGraph: {
+        title,
+        description,
+        url,
+        siteName: 'Young World',
+        locale: 'en_US',
+        type: 'website',
+        images: [
+          {
+            url: '/communities/gulu/logo.jpg',
+            width: 578,
+            height: 600,
+            alt: 'Gulu Skateboard Community logo',
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary',
+        title,
+        description,
+        images: ['/communities/gulu/logo.jpg'],
+      },
+    };
+  }
+
+  return {};
+}
 
 export default async function CommunityPage(props: Props) {
   const params = await props.params;
