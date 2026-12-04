@@ -17,7 +17,7 @@ function generatePassCode(): string {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, email, phone, eventId } = body;
+    const { name, email, phone, eventId, role, partySize } = body;
 
     if (!name || !email || !phone || !eventId) {
       return NextResponse.json({ error: 'Please fill in all required fields.' }, { status: 400 });
@@ -91,14 +91,36 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Could not generate a pass code. Please try again.' }, { status: 500 });
     }
 
-    // 5. Insert RSVP
-    const { error: insertError } = await supabase.from('rsvps').insert({
+    // 5. Insert RSVP (include optional role & party_size when supported by schema)
+    const baseInsert = {
       event_id: eventId,
       name: name.trim(),
       email: email.toLowerCase().trim(),
       phone: phone.trim(),
       pass_code: passCode,
-    });
+    };
+
+    const parsedPartySize = Number.isFinite(Number(partySize)) && Number(partySize) >= 1
+      ? Math.floor(Number(partySize))
+      : undefined;
+    const cleanRole = typeof role === 'string' && role.trim() ? role.trim() : undefined;
+
+    const extendedInsert = {
+      ...baseInsert,
+      ...(cleanRole ? { role: cleanRole } : {}),
+      ...(parsedPartySize !== undefined ? { party_size: parsedPartySize } : {}),
+    };
+
+    let { error: insertError } = await supabase.from('rsvps').insert(extendedInsert);
+
+    // Fallback to base columns if the optional role/party_size migration has not been applied yet
+    if (
+      insertError &&
+      (cleanRole || parsedPartySize !== undefined) &&
+      (insertError.code === '42703' || insertError.code === 'PGRST204')
+    ) {
+      ({ error: insertError } = await supabase.from('rsvps').insert(baseInsert));
+    }
 
     if (insertError) {
       console.error('RSVP insert error:', insertError);

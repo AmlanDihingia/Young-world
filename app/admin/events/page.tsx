@@ -100,7 +100,12 @@ export default async function AdminEventsPage() {
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <h3 className="font-semibold text-slate-900 text-sm">{event.title}</h3>
                         {!event.is_published && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Draft</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Pending Approval</span>
+                        )}
+                        {event.organizer_email && (
+                          <span className="text-[10px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
+                            By {event.organizer_name || 'Organizer'} ({event.organizer_email})
+                          </span>
                         )}
                         {isPast && (
                           <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Past</span>

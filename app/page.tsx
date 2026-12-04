@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, Shirt, Music, Camera, Users, Hash, UserPlus, Share2 } from "lucide-react";
+import { ArrowDown, ArrowRight, Shirt, Music, Camera, Users, Hash, UserPlus, Share2 } from "lucide-react";
 import HowItWorksTimeline from '@/components/how-it-works-timeline';
 import RecentCommunities from '@/components/recent-communities';
 import FeaturedNetwork from '@/components/featured-network';
@@ -408,6 +408,17 @@ export default async function WaveTheWhite() {
                 Your local crew is part of a global network of communities. Near you, and everywhere.
               </p>
             </div>
+          </div>
+
+          {/* Movement CTA to Upcoming Events */}
+          <div className="mt-12 text-center">
+            <Link
+              href="/events"
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#1E1B18] hover:bg-black text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+            >
+              <span>Explore Upcoming Events</span>
+              <ArrowRight className="w-4 h-4 text-[#C49232]" />
+            </Link>
           </div>
 
         </div>

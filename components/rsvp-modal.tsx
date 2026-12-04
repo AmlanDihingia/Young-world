@@ -12,6 +12,7 @@ type Props = {
   eventLocation?: string | null;
   eventSlug: string;
   spotsLeft?: number | null; // null = unlimited
+  buttonClassName?: string;
 };
 
 export default function RsvpModal({
@@ -21,6 +22,7 @@ export default function RsvpModal({
   eventLocation,
   eventSlug,
   spotsLeft,
+  buttonClassName,
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -107,10 +109,13 @@ export default function RsvpModal({
         type="button"
         onClick={() => setIsOpen(true)}
         disabled={isFull}
-        className="w-full bg-[#C49232] text-white font-bold py-3.5 rounded-full hover:bg-[#b0832d] transition-all shadow-sm hover:shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        className={
+          buttonClassName ||
+          "w-full bg-[#C49232] hover:bg-[#b0832d] text-white font-bold py-3.5 px-6 rounded-full transition-all shadow-sm hover:shadow-md cursor-pointer flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+        }
       >
-        <Ticket className="w-4 h-4" />
-        {isFull ? 'Fully Booked' : 'RSVP Now'}
+        <Ticket className="w-4 h-4 shrink-0" />
+        <span>{isFull ? 'Fully Booked' : 'RSVP Now'}</span>
       </button>
 
       {isOpen && mounted && createPortal(

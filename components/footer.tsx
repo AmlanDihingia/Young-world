@@ -40,6 +40,7 @@ export default function Footer() {
                             <h4 className="text-[#C49232] font-bold uppercase tracking-widest text-xs mb-6">Discover</h4>
                             <ul className="space-y-4">
                                 <li><Link href="/communities" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">Communities</Link></li>
+                                <li><Link href="/events" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">Upcoming Events</Link></li>
                                 <li><Link href="/#explore" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">Categories</Link></li>
                                 <li><Link href="/about" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">About Us</Link></li>
                             </ul>
@@ -50,8 +51,9 @@ export default function Footer() {
                             <h4 className="text-[#C49232] font-bold uppercase tracking-widest text-xs mb-6">Get Involved</h4>
                             <ul className="space-y-4">
                                 <li><Link href="/checkyourcommunityin" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">List your community</Link></li>
+                                <li><Link href="/events/create" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">Host an event</Link></li>
                                 <li><Link href="/#partners" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">Brands & partners</Link></li>
-                                <li><Link href="/#movement" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">The movement</Link></li>
+                                <li><Link href="/events" className="text-gray-400 hover:text-white text-sm font-medium transition-colors">The movement</Link></li>
                             </ul>
                         </div>
 

@@ -30,6 +30,9 @@ export default function Navbar() {
         return null
     }
 
+    const isDarkHero = pathname?.toLowerCase() === '/community/guluskateboardcommunity'
+    const lightNavText = isDarkHero && !scrolled
+
     return (
         <>
             <motion.nav
@@ -38,7 +41,11 @@ export default function Navbar() {
                 transition={{ duration: 0.5 }}
                 className={cn(
                     "fixed top-0 w-full z-50 transition-all duration-300 border-b",
-                    scrolled ? "bg-white/80 backdrop-blur-xl border-gray-200 py-3 shadow-sm" : "bg-transparent border-transparent py-5"
+                    scrolled
+                        ? "bg-white/80 backdrop-blur-xl border-gray-200 py-3 shadow-sm"
+                        : lightNavText
+                            ? "bg-gradient-to-b from-black/75 via-black/35 to-transparent border-transparent py-5"
+                            : "bg-transparent border-transparent py-5"
                 )}
             >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -58,45 +65,74 @@ export default function Navbar() {
 
 
 
-                        <div className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+                        <div className="hidden md:flex items-center gap-5 lg:gap-8 absolute left-1/2 -translate-x-1/2">
                             <Link
                                 href="/communities"
-                                className="text-gray-600 hover:text-black transition-colors text-[15px] font-medium"
+                                className={cn(
+                                    "transition-colors text-sm lg:text-[15px] font-medium",
+                                    lightNavText ? "text-white/90 hover:text-white" : "text-gray-600 hover:text-black"
+                                )}
                             >
                                 Communities
                             </Link>
                             <Link
                                 href="/#explore"
-                                className="text-gray-600 hover:text-black transition-colors text-[15px] font-medium"
+                                className={cn(
+                                    "transition-colors text-sm lg:text-[15px] font-medium",
+                                    lightNavText ? "text-white/90 hover:text-white" : "text-gray-600 hover:text-black"
+                                )}
                             >
                                 Explore
                             </Link>
                             <Link
-                                href="/#movement"
-                                className="text-gray-600 hover:text-black transition-colors text-[15px] font-medium"
+                                href="/events"
+                                className={cn(
+                                    "transition-colors text-sm lg:text-[15px] font-medium",
+                                    lightNavText ? "text-white/90 hover:text-white" : "text-gray-600 hover:text-black"
+                                )}
                             >
-                                The Movement
+                                Upcoming Events
                             </Link>
                             <Link
                                 href="/about"
-                                className="text-gray-600 hover:text-black transition-colors text-[15px] font-medium"
+                                className={cn(
+                                    "transition-colors text-sm lg:text-[15px] font-medium",
+                                    lightNavText ? "text-white/90 hover:text-white" : "text-gray-600 hover:text-black"
+                                )}
                             >
                                 About Us
                             </Link>
                         </div>
 
-                        <div className="hidden md:flex items-center">
+                        <div className="hidden md:flex items-center gap-2 lg:gap-3">
+                            <Link
+                                href="/events/create"
+                                className={cn(
+                                    "font-semibold text-xs lg:text-sm px-3 lg:px-4 py-2 rounded-full transition-colors whitespace-nowrap",
+                                    lightNavText
+                                        ? "text-white/90 hover:text-white hover:bg-white/10"
+                                        : "text-gray-700 hover:text-black hover:bg-gray-100/80"
+                                )}
+                            >
+                                Host an Event
+                            </Link>
                             <Link
                                 href="/checkyourcommunityin"
-                                className="bg-[#222222] text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-black transition-colors"
+                                className={cn(
+                                    "px-4 lg:px-5 py-2.5 rounded-full text-xs lg:text-sm font-bold transition-colors shadow-xs whitespace-nowrap",
+                                    lightNavText
+                                        ? "bg-white text-[#121011] hover:bg-white/90"
+                                        : "bg-[#222222] text-white hover:bg-black"
+                                )}
                             >
                                 List your community
                             </Link>
                         </div>
 
                         <button
-                            className="md:hidden text-slate-800"
+                            className={cn("md:hidden transition-colors", lightNavText ? "text-white" : "text-slate-800")}
                             onClick={() => setMobileMenuOpen(true)}
+                            aria-label="Open menu"
                         >
                             <Menu className="w-6 h-6" />
                         </button>
@@ -126,13 +162,20 @@ export default function Navbar() {
                             <X className="w-8 h-8" />
                         </button>
 
-                        <div className="flex flex-col gap-4 text-center relative z-10 w-full mt-12 my-auto">
+                        <div className="flex flex-col gap-3 text-center relative z-10 w-full mt-12 my-auto">
                             <Link
                                 href="/communities"
                                 onClick={() => setMobileMenuOpen(false)}
                                 className="w-full bg-white/70 border border-slate-100 text-slate-800 py-3.5 rounded-full text-base font-bold uppercase tracking-wider hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm"
                             >
                                 Communities
+                            </Link>
+                            <Link
+                                href="/events/create"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="w-full bg-amber-50/80 border border-amber-200 text-[#C49232] py-3.5 rounded-full text-base font-bold uppercase tracking-wider hover:bg-amber-100 transition-all shadow-sm"
+                            >
+                                Host an Event
                             </Link>
                             <Link
                                 href="/#explore"
@@ -142,11 +185,11 @@ export default function Navbar() {
                                 Explore
                             </Link>
                             <Link
-                                href="/#movement"
+                                href="/events"
                                 onClick={() => setMobileMenuOpen(false)}
                                 className="w-full bg-white/70 border border-slate-100 text-slate-800 py-3.5 rounded-full text-base font-bold uppercase tracking-wider hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm"
                             >
-                                The Movement
+                                Upcoming Events
                             </Link>
                             <Link
                                 href="/about"

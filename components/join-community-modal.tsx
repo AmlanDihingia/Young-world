@@ -11,9 +11,10 @@ type Props = {
   communityName: string;
   communitySlug: string;
   defaultCountry?: string;
+  buttonClassName?: string;
 };
 
-export default function JoinCommunityModal({ communityName, communitySlug, defaultCountry }: Props) {
+export default function JoinCommunityModal({ communityName, communitySlug, defaultCountry, buttonClassName }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -106,7 +107,10 @@ export default function JoinCommunityModal({ communityName, communitySlug, defau
       <button 
         type="button"
         onClick={() => setIsOpen(true)}
-        className="w-full mt-8 bg-[#C49232] text-white font-bold py-4 rounded-full hover:bg-[#b0832d] transition-all shadow-sm hover:shadow-md cursor-pointer flex items-center justify-center gap-2"
+        className={
+          buttonClassName ||
+          "w-full mt-8 bg-[#C49232] text-white font-bold py-4 rounded-full hover:bg-[#b0832d] transition-all shadow-sm hover:shadow-md cursor-pointer flex items-center justify-center gap-2"
+        }
       >
         <Users className="w-5 h-5" />
         Join Community

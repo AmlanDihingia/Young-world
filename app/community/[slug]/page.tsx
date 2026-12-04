@@ -5,6 +5,7 @@ import { Calendar, MapPin, Users, Ticket } from "lucide-react";
 import { createClient } from '@/utils/supabase/server';
 import JoinCommunityModal from '@/components/join-community-modal';
 import RsvpModal from '@/components/rsvp-modal';
+import GuluShowcase from '@/components/gulu/gulu-showcase';
 
 import flagsData from '@/utils/flags.json';
 
@@ -126,9 +127,31 @@ export default async function CommunityPage(props: Props) {
   const params = await props.params;
   const cleanParamsSlug = normalizeSlug(params.slug);
   
-  // 1. Fetch profiles & events in PARALLEL to eliminate sequential waterfalls
   const supabase = await createClient();
 
+  if (cleanParamsSlug === 'guluskateboardcommunity') {
+    const { data: guluEvents } = await supabase
+      .from('events')
+      .select('id, slug, capacity, rsvps(id)')
+      .eq('community_slug', 'guluskateboardcommunity')
+      .eq('is_published', true)
+      .gte('event_date', new Date().toISOString())
+      .order('event_date', { ascending: true })
+      .limit(1);
+
+    const primaryEvent = guluEvents?.[0]
+      ? {
+          id: guluEvents[0].id as string,
+          slug: guluEvents[0].slug as string,
+          rsvpCount: Array.isArray(guluEvents[0].rsvps) ? guluEvents[0].rsvps.length : 0,
+          capacity: (guluEvents[0].capacity as number | null) ?? null,
+        }
+      : null;
+
+    return <GuluShowcase event={primaryEvent} />;
+  }
+
+  // 1. Fetch profiles & events in PARALLEL to eliminate sequential waterfalls
   const [profilesResult, eventsResult] = await Promise.all([
     supabase
       .from('profiles')
@@ -315,7 +338,13 @@ export default async function CommunityPage(props: Props) {
                   </div>
                 ) : (
                   <div className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                    <p className="text-gray-500 font-medium">No upcoming events listed yet.</p>
+                    <p className="text-gray-500 font-medium mb-3">No upcoming events listed yet.</p>
+                    <Link
+                      href={`/events/create?community=${cleanParamsSlug}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C49232] hover:underline"
+                    >
+                      + Host the first event for {community.name}
+                    </Link>
                   </div>
                 )}
               </div>
@@ -487,12 +516,18 @@ export default async function CommunityPage(props: Props) {
                   </div>
                 )}
 
-                <div className="mt-6">
+                <div className="mt-6 space-y-2.5">
                   <JoinCommunityModal 
                     communityName={community.name}
                     communitySlug={community.slug}
                     defaultCountry={community.country !== 'Unknown' ? community.country : ''}
                   />
+                  <Link
+                    href={`/events/create?community=${cleanParamsSlug}`}
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full border border-amber-200 bg-amber-50/70 hover:bg-amber-100/70 text-[#C49232] font-bold text-xs uppercase tracking-wider transition-colors"
+                  >
+                    <Calendar className="w-4 h-4" /> Host an Event here
+                  </Link>
                 </div>
               </div>
             </div>
