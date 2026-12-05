@@ -3,6 +3,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { Resend } from 'resend';
 import { slugify, normalizeSlug } from '@/utils/slug';
+import { resolveImageUrl } from '@/utils/images';
 
 const ADMIN_EMAIL = 'admin@youngworld.life';
 const RESEND_FROM = process.env.RESEND_FROM_EMAIL || 'Young World <noreply@youngworld.live>';
@@ -201,7 +202,7 @@ export async function verifyOtpAndCreateEventAction({
         event_date: eventDate,
         location: location?.trim() || null,
         capacity: capacity && capacity > 0 ? capacity : null,
-        cover_photo_url: coverPhotoUrl?.trim() || null,
+        cover_photo_url: resolveImageUrl(coverPhotoUrl, 1600),
         organizer_name: organizerName.trim(),
         organizer_email: cleanEmail,
         is_published: false, // Requires Admin Approval

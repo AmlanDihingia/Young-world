@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { updateCommunity } from './actions'
 import { ArrowLeft } from 'lucide-react'
+import AdminImageUrlInput from '@/components/admin-image-url-input'
 
 export default async function EditCommunityPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
@@ -120,12 +121,12 @@ export default async function EditCommunityPage({ params }: { params: Promise<{ 
 
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-2">Logo Image URL</label>
-                            <p className="text-xs text-slate-500 mb-2">Paste a public URL to their logo, or upload it to Supabase storage manually and paste the link here.</p>
-                            <input 
-                                name="photo_url" 
-                                type="url" 
-                                defaultValue={profile.community_photo_url || ''} 
-                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-500 transition-colors"
+                            <p className="text-xs text-slate-500 mb-2">Paste a public image URL, Supabase Storage link, or Google Drive share link (&ldquo;Anyone with the link&rdquo;).</p>
+                            <AdminImageUrlInput
+                                name="photo_url"
+                                defaultValue={profile.community_photo_url || ''}
+                                previewWidth={1000}
+                                isAvatar
                             />
                         </div>
 
@@ -171,12 +172,11 @@ export default async function EditCommunityPage({ params }: { params: Promise<{ 
 
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-2">Cover Photo URL</label>
-                            <p className="text-xs text-slate-500 mb-2">Public URL for the community page cover image.</p>
-                            <input 
-                                name="cover_photo_url" 
-                                type="url" 
-                                defaultValue={profile.cover_photo_url || ''} 
-                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-500 transition-colors"
+                            <p className="text-xs text-slate-500 mb-2">Public URL or Google Drive share link (&ldquo;Anyone with the link&rdquo;) for the community page cover image.</p>
+                            <AdminImageUrlInput
+                                name="cover_photo_url"
+                                defaultValue={profile.cover_photo_url || ''}
+                                previewWidth={2000}
                             />
                         </div>
 

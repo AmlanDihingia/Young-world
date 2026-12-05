@@ -6,6 +6,7 @@ import FeaturedNetwork from '@/components/featured-network';
 import CountUpStats from '@/components/count-up-stats';
 import { UpcomingEventCard } from '@/components/upcoming-events-grid';
 import { mapEventsWithCommunities } from '@/utils/events';
+import { resolveImageUrl } from '@/utils/images';
 import { createClient } from '@/utils/supabase/server'
 
 import flagsData from '@/utils/flags.json';
@@ -120,7 +121,7 @@ export default async function WaveTheWhite() {
               return (
                 <Link href={`/community/${slug}`} prefetch={false} key={`${community.id}-${idx}`} className="shrink-0 max-w-[300px] bg-white rounded-full p-2 pr-6 shadow-sm border border-gray-100 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer">
                   {community.community_photo_url ? (
-                    <img src={community.community_photo_url} alt={name} className="w-12 h-12 rounded-full object-cover shrink-0 shadow-sm border border-gray-100 bg-white" />
+                    <img src={resolveImageUrl(community.community_photo_url, 400) || community.community_photo_url} alt={name} referrerPolicy="no-referrer" className="w-12 h-12 rounded-full object-cover shrink-0 shadow-sm border border-gray-100 bg-white" />
                   ) : (
                     <div className="w-12 h-12 rounded-full bg-slate-800 text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-inner">
                       {initials}
@@ -152,7 +153,7 @@ export default async function WaveTheWhite() {
               return (
                 <Link href={`/community/${slug}`} prefetch={false} key={`copy-${community.id}-${idx}`} className="shrink-0 max-w-[300px] bg-white rounded-full p-2 pr-6 shadow-sm border border-gray-100 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer">
                   {community.community_photo_url ? (
-                    <img src={community.community_photo_url} alt={name} className="w-12 h-12 rounded-full object-cover shrink-0 shadow-sm border border-gray-100 bg-white" />
+                    <img src={resolveImageUrl(community.community_photo_url, 400) || community.community_photo_url} alt={name} referrerPolicy="no-referrer" className="w-12 h-12 rounded-full object-cover shrink-0 shadow-sm border border-gray-100 bg-white" />
                   ) : (
                     <div className="w-12 h-12 rounded-full bg-slate-800 text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-inner">
                       {initials}

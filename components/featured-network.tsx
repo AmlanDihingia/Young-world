@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import countryFlagsData from '@/utils/flags.json';
+import { resolveImageUrl } from '@/utils/images';
 
 const countryFlags: Record<string, string> = {};
 for (const [key, value] of Object.entries(countryFlagsData)) {
@@ -74,7 +75,7 @@ export default function FeaturedNetwork({ foundingCommunities, totalCommunities 
       >
         {featured.community_photo_url && (
             <div className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none">
-              <img src={featured.community_photo_url} className="w-full h-full object-cover" alt="" />
+              <img src={resolveImageUrl(featured.community_photo_url, 1200) || featured.community_photo_url} referrerPolicy="no-referrer" className="w-full h-full object-cover" alt="" />
             </div>
         )}
         <div className="relative z-10 w-full mt-auto">
@@ -109,7 +110,7 @@ export default function FeaturedNetwork({ foundingCommunities, totalCommunities 
               className={`bg-white border rounded-[16px] p-3 sm:p-4 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-sm transition-all text-slate-800 ${isActive ? 'border-[#C49232] shadow-sm' : 'border-gray-200'}`}
             >
               {c.community_photo_url ? (
-                <img src={c.community_photo_url} alt={name} className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover shrink-0 shadow-sm border bg-white transition-colors ${isActive ? 'border-[#C49232]' : 'border-gray-100'}`} />
+                <img src={resolveImageUrl(c.community_photo_url, 400) || c.community_photo_url} alt={name} referrerPolicy="no-referrer" className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover shrink-0 shadow-sm border bg-white transition-colors ${isActive ? 'border-[#C49232]' : 'border-gray-100'}`} />
               ) : (
                 <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-inner transition-colors ${isActive ? 'bg-[#C49232]' : 'bg-[#4A3B32]'}`}>
                   {initials}

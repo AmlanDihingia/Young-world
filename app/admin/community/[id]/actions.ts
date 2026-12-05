@@ -3,6 +3,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
+import { resolveImageUrl } from '@/utils/images'
 
 export async function updateCommunity(id: string, formData: FormData) {
     const supabase = await createClient()
@@ -17,12 +18,12 @@ export async function updateCommunity(id: string, formData: FormData) {
     const members = formData.get('members') as string
     const story = formData.get('story') as string
     const instagram = formData.get('instagram') as string
-    const photoUrl = formData.get('photo_url') as string
+    const photoUrl = resolveImageUrl(formData.get('photo_url') as string, 1000) || ''
     const country = formData.get('country') as string
     const whatWeLoveMost = formData.get('what_we_love_most') as string
     const proudestMoment = formData.get('proudest_moment') as string
     const featuredReel = formData.get('featured_reel') as string
-    const coverPhotoUrl = formData.get('cover_photo_url') as string
+    const coverPhotoUrl = resolveImageUrl(formData.get('cover_photo_url') as string, 2000) || ''
     const city = formData.get('city') as string
     const communityFacebook = formData.get('community_facebook') as string
 
@@ -52,8 +53,9 @@ export async function updateCommunity(id: string, formData: FormData) {
         throw new Error(`Failed to update community: ${error.message} - ${error.details || ''}`)
     }
 
+    revalidatePath('/')
     revalidatePath('/communities')
-    revalidatePath(`/community/[slug]`)
+    revalidatePath('/community/[slug]', 'page')
     revalidatePath('/admin')
     
     redirect('/admin')

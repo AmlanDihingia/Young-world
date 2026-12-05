@@ -2,6 +2,7 @@
 
 import { createClient } from '@/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { resolveImageUrl } from '@/utils/images';
 
 const ADMIN_EMAIL = 'admin@youngworld.life';
 
@@ -28,7 +29,7 @@ export async function createEvent(formData: FormData) {
   const eventDate = formData.get('event_date') as string;
   const location = formData.get('location') as string;
   const capacityRaw = formData.get('capacity') as string;
-  const coverPhotoUrl = formData.get('cover_photo_url') as string;
+  const coverPhotoUrl = resolveImageUrl(formData.get('cover_photo_url') as string, 1600);
   const isPublished = formData.get('is_published') === 'true';
 
   if (!title || !communitySlug || !eventDate) {
@@ -46,7 +47,7 @@ export async function createEvent(formData: FormData) {
     event_date: eventDate,
     location: location?.trim() || null,
     capacity: capacity && !isNaN(capacity) ? capacity : null,
-    cover_photo_url: coverPhotoUrl?.trim() || null,
+    cover_photo_url: coverPhotoUrl,
     is_published: isPublished,
   });
 
@@ -74,7 +75,7 @@ export async function updateEvent(id: string, formData: FormData) {
   const eventDate = formData.get('event_date') as string;
   const location = formData.get('location') as string;
   const capacityRaw = formData.get('capacity') as string;
-  const coverPhotoUrl = formData.get('cover_photo_url') as string;
+  const coverPhotoUrl = resolveImageUrl(formData.get('cover_photo_url') as string, 1600);
   const isPublished = formData.get('is_published') === 'true';
 
   const capacity = capacityRaw ? parseInt(capacityRaw, 10) : null;
@@ -86,7 +87,7 @@ export async function updateEvent(id: string, formData: FormData) {
     event_date: eventDate,
     location: location?.trim() || null,
     capacity: capacity && !isNaN(capacity) ? capacity : null,
-    cover_photo_url: coverPhotoUrl?.trim() || null,
+    cover_photo_url: coverPhotoUrl,
     is_published: isPublished,
   }).eq('id', id);
 

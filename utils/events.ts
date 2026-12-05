@@ -1,4 +1,5 @@
 import { normalizeSlug } from '@/utils/slug';
+import { resolveImageUrl } from '@/utils/images';
 import type { UpcomingEventItem } from '@/components/upcoming-events-grid';
 
 const DEFAULT_COMMUNITIES = [
@@ -79,7 +80,7 @@ export function mapEventsWithCommunities(
       eventDate: e.event_date,
       location: e.location,
       capacity: e.capacity,
-      coverPhotoUrl: e.cover_photo_url,
+      coverPhotoUrl: resolveImageUrl(e.cover_photo_url, 1200),
       rsvpCount: e.rsvps?.length ?? 0,
     };
   });

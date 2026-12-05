@@ -7,6 +7,7 @@ import { createClient } from '@/utils/supabase/server';
 import JoinCommunityModal from '@/components/join-community-modal';
 import RsvpModal from '@/components/rsvp-modal';
 import GuluShowcase from '@/components/gulu/gulu-showcase';
+import { resolveImageUrl } from '@/utils/images';
 
 import flagsData from '@/utils/flags.json';
 
@@ -248,11 +249,11 @@ export default async function CommunityPage(props: Props) {
         description: dbCommunity.story || `The official community page for ${name}.`,
         insta: dbCommunity.community_insta || dbCommunity.social_url || "#",
         members: dbCommunity.participation_size || "Growing every day",
-        logo: dbCommunity.community_photo_url || null,
+        logo: resolveImageUrl(dbCommunity.community_photo_url, 1000),
         loveMost: dbCommunity.what_we_love_most || null,
         proudOf: dbCommunity.proudest_moment || null,
         featuredReel: dbCommunity.featured_reel || null,
-        coverPhoto: dbCommunity.cover_photo_url || null,
+        coverPhoto: resolveImageUrl(dbCommunity.cover_photo_url, 2000),
         city: dbCommunity.city || null,
         facebook: dbCommunity.community_facebook || null,
       };
@@ -268,14 +269,8 @@ export default async function CommunityPage(props: Props) {
     notFound();
   }
 
-  // Helper to fix Google Drive links so they can be used as images
-  let finalCoverPhoto = (community as any).coverPhoto;
-  if (finalCoverPhoto && finalCoverPhoto.includes('drive.google.com')) {
-    const match = finalCoverPhoto.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    if (match && match[1]) {
-      finalCoverPhoto = `https://lh3.googleusercontent.com/d/${match[1]}=w2000`;
-    }
-  }
+  const finalCoverPhoto = resolveImageUrl((community as any).coverPhoto, 2000);
+  const finalLogo = resolveImageUrl((community as any).logo, 1000);
 
   return (
     <main className="min-h-screen bg-[#FDFBF7] text-foreground">
@@ -287,6 +282,7 @@ export default async function CommunityPage(props: Props) {
             <img 
               src={finalCoverPhoto} 
               alt="Cover" 
+              referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover z-0" 
             />
             {/* Subtle gradient overlay to keep text crystal clear */}
@@ -298,10 +294,9 @@ export default async function CommunityPage(props: Props) {
         <div className="container mx-auto px-4 md:px-6 max-w-5xl relative z-10">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
             <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 bg-white rounded-full flex items-center justify-center text-3xl sm:text-4xl md:text-5xl shadow-sm border border-gray-100 shrink-0 overflow-hidden">
-              {/* @ts-ignore - logo might not exist on all items yet */}
-              {community.logo ? (
+              {finalLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={(community as any).logo} alt={`${community.name} logo`} className="w-full h-full object-cover" />
+                <img src={finalLogo} alt={`${community.name} logo`} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
               ) : (
                 community.flag
               )}
@@ -344,7 +339,7 @@ export default async function CommunityPage(props: Props) {
                         <div key={event.id} className="bg-gray-50 rounded-2xl p-5 border border-gray-100 hover:border-[#C49232]/30 hover:shadow-md transition-all">
                           {event.cover_photo_url && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={event.cover_photo_url} alt={event.title} className="w-full h-32 object-cover rounded-xl mb-4" />
+                            <img src={resolveImageUrl(event.cover_photo_url, 1200) || event.cover_photo_url} alt={event.title} referrerPolicy="no-referrer" className="w-full h-32 object-cover rounded-xl mb-4" />
                           )}
                           <h4 className="font-bold text-[#222222] text-base mb-2">{event.title}</h4>
                           <div className="space-y-1.5 mb-4">
