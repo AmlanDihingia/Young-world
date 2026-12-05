@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     if (resend) {
       try {
         await resend.emails.send({
-          from: 'Young World <noreply@youngworld.life>',
+          from: process.env.RESEND_FROM_EMAIL || 'Young World <noreply@youngworld.live>',
           to: 'admin@youngworld.life',
           subject: `New Join Request for ${communityName}: ${name}`,
           html: `

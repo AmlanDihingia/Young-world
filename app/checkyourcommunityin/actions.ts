@@ -160,7 +160,7 @@ export async function signup(formData: FormData) {
                 : getCreatorWelcomeEmailHtml(full_name)
 
             await resend.emails.send({
-                from: 'Uncle Young <uncleyoung@youngworld.life>',
+                from: process.env.RESEND_FROM_EMAIL || 'Uncle Young <uncleyoung@youngworld.live>',
                 to: email,
                 subject: '🤍 Thank You For Checking In',
                 html: emailHtml

@@ -216,7 +216,7 @@ export default function EventOtpModal({
                   {currentDevOtp}
                 </div>
                 <p className="text-[10px] text-amber-700/80 leading-tight">
-                  Domain <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">youngworld.life</code> is pending DNS verification on Resend. Code is retrieved directly from DB so you can test right now.
+                  Domain <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">youngworld.live</code> is pending DNS verification on Resend. Code is retrieved directly from DB so you can test right now.
                 </p>
               </div>
             )}

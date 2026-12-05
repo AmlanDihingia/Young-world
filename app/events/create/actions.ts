@@ -5,6 +5,9 @@ import { Resend } from 'resend';
 import { slugify, normalizeSlug } from '@/utils/slug';
 
 const ADMIN_EMAIL = 'admin@youngworld.life';
+const RESEND_FROM = process.env.RESEND_FROM_EMAIL || 'Young World <noreply@youngworld.live>';
+const RESEND_ALERTS_FROM = process.env.RESEND_FROM_EMAIL || 'Young World Alerts <noreply@youngworld.live>';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.youngworld.live';
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 /**
@@ -55,13 +58,13 @@ export async function sendEventOtpAction({
     if (resend) {
       try {
         const { data, error: sendError } = await resend.emails.send({
-          from: 'Young World <noreply@youngworld.life>',
+          from: RESEND_FROM,
           to: cleanEmail,
           subject: `${otp} is your Young World verification code`,
           html: `
             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; background: #FDFBF7; padding: 40px 24px; color: #1E1B18; border-radius: 16px;">
               <div style="text-align: center; margin-bottom: 28px;">
-                <img src="https://youngworld.life/logo.png" alt="Young World" style="height: 38px; display: inline-block;" />
+                <img src="${SITE_URL}/logo.png" alt="Young World" style="height: 38px; display: inline-block;" />
               </div>
               <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; padding: 36px 28px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
                 <p style="color: #C49232; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 12px;">Event Verification</p>
@@ -222,7 +225,7 @@ export async function verifyOtpAndCreateEventAction({
       // Admin alert
       try {
         await resend.emails.send({
-          from: 'Young World Alerts <noreply@youngworld.life>',
+          from: RESEND_ALERTS_FROM,
           to: ADMIN_EMAIL,
           subject: `🔔 New Event Pending Approval: "${title}"`,
           html: `
@@ -237,7 +240,7 @@ export async function verifyOtpAndCreateEventAction({
                 <li><strong>Organizer:</strong> ${organizerName} (${cleanEmail})</li>
               </ul>
               <div style="margin-top: 24px;">
-                <a href="https://youngworld.life/admin/events" style="background: #C49232; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
+                <a href="${SITE_URL}/admin/events" style="background: #C49232; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
                   Review & Publish in Admin Dashboard →
                 </a>
               </div>
@@ -251,7 +254,7 @@ export async function verifyOtpAndCreateEventAction({
       // Organizer confirmation
       try {
         await resend.emails.send({
-          from: 'Young World <noreply@youngworld.life>',
+          from: RESEND_FROM,
           to: cleanEmail,
           subject: `We've received your event submission: "${title}"`,
           html: `
@@ -325,7 +328,7 @@ export async function quickRegisterCommunityAction(formData: FormData) {
     if (resend && contactEmail) {
       try {
         await resend.emails.send({
-          from: 'Young World <noreply@youngworld.life>',
+          from: RESEND_FROM,
           to: ADMIN_EMAIL,
           subject: `✨ New Community Listed via Event Creator: "${communityName}" (${city}, ${country})`,
           html: `

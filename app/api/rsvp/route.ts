@@ -146,7 +146,9 @@ export async function POST(req: Request) {
 
     // 6. Send confirmation email
     if (resend) {
-      const passUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://youngworld.life'}/event/${event.slug}/pass?code=${passCode}`;
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.youngworld.live';
+      const resendFrom = process.env.RESEND_FROM_EMAIL || 'Young World <noreply@youngworld.live>';
+      const passUrl = `${siteUrl}/event/${event.slug}/pass?code=${passCode}`;
       const eventDate = new Date(event.event_date).toLocaleString('en-US', {
         weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
         hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
@@ -154,13 +156,13 @@ export async function POST(req: Request) {
 
       try {
         await resend.emails.send({
-          from: 'Young World <noreply@youngworld.life>',
+          from: resendFrom,
           to: email,
           subject: `You're in! Your pass for ${event.title}`,
           html: `
             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; background: #FDFBF7; padding: 40px 20px;">
               <div style="text-align: center; margin-bottom: 32px;">
-                <img src="https://youngworld.life/logo.png" alt="Young World" style="height: 40px;" />
+                <img src="${siteUrl}/logo.png" alt="Young World" style="height: 40px;" />
               </div>
               <div style="background: #1E1B18; border-radius: 20px; padding: 40px; text-align: center; margin-bottom: 24px;">
                 <p style="color: #C49232; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 12px;">Your Event Pass</p>
@@ -176,7 +178,7 @@ export async function POST(req: Request) {
               <div style="text-align: center;">
                 <a href="${passUrl}" style="background: #C49232; color: white; font-size: 14px; font-weight: 700; padding: 14px 32px; border-radius: 100px; text-decoration: none; display: inline-block;">View My Pass & QR Code →</a>
               </div>
-              <p style="color: #9CA3AF; font-size: 11px; text-align: center; margin-top: 32px;">Young World · <a href="https://youngworld.life" style="color: #C49232;">youngworld.life</a></p>
+              <p style="color: #9CA3AF; font-size: 11px; text-align: center; margin-top: 32px;">Young World · <a href="${siteUrl}" style="color: #C49232;">youngworld.live</a></p>
             </div>
           `,
         });

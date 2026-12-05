@@ -28,7 +28,7 @@ export default function PassCard({
   const passUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/event/${eventSlug}/pass?code=${passCode}`
-      : `https://youngworld.life/event/${eventSlug}/pass?code=${passCode}`;
+      : `https://www.youngworld.live/event/${eventSlug}/pass?code=${passCode}`;
 
   const dateObj = new Date(eventDate);
   const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
