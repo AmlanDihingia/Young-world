@@ -44,6 +44,159 @@ interface UpcomingEventsGridProps {
   initialEvents: UpcomingEventItem[];
 }
 
+const getFlag = (country?: string) => {
+  if (!country) return '🌐';
+  return countryFlags[country.trim().toLowerCase()] || '📍';
+};
+
+export function UpcomingEventCard({ event }: { event: UpcomingEventItem }) {
+  const now = new Date();
+  const eventDateObj = new Date(event.eventDate);
+  const isPast = eventDateObj < now;
+  const spotsLeft = event.capacity ? event.capacity - event.rsvpCount : null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.2 }}
+      className="bg-white rounded-3xl border border-gray-200/90 shadow-sm hover:shadow-xl hover:border-[#C49232]/40 transition-all duration-300 flex flex-col overflow-hidden group"
+    >
+      {/* Cover Photo / Header Banner */}
+      <div className="relative h-48 w-full bg-gradient-to-br from-[#1E1B18] via-slate-900 to-amber-950 overflow-hidden">
+        {event.coverPhotoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={event.coverPhotoUrl}
+            alt={event.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center opacity-30">
+            <Calendar className="w-20 h-20 text-amber-200/40" />
+          </div>
+        )}
+
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+
+        {/* Community Pill Floating at top */}
+        <div className="absolute top-3.5 left-3.5 z-10">
+          <Link
+            href={`/community/${event.communitySlug}`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[#1E1B18] hover:bg-white text-xs font-bold tracking-tight shadow-md transition-all hover:scale-105"
+          >
+            <span className="text-sm leading-none">{getFlag(event.communityCountry)}</span>
+            <span className="truncate max-w-[170px]">{event.communityName}</span>
+          </Link>
+        </div>
+
+        {/* Spots or Status Badge Floating top right */}
+        <div className="absolute top-3.5 right-3.5 z-10">
+          {isPast ? (
+            <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-sm text-slate-300 text-[10px] font-bold uppercase tracking-wider">
+              Past Event
+            </span>
+          ) : spotsLeft !== null && spotsLeft <= 5 && spotsLeft > 0 ? (
+            <span className="px-2.5 py-1 rounded-full bg-red-500/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider animate-pulse">
+              {spotsLeft} spots left!
+            </span>
+          ) : spotsLeft !== null && spotsLeft <= 0 ? (
+            <span className="px-2.5 py-1 rounded-full bg-slate-800/90 backdrop-blur-sm text-red-300 text-[10px] font-bold uppercase tracking-wider">
+              Full
+            </span>
+          ) : (
+            <span className="px-2.5 py-1 rounded-full bg-[#C49232]/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider">
+              RSVP Open
+            </span>
+          )}
+        </div>
+
+        {/* Date Badge floating at bottom of image */}
+        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white text-xs">
+          <div className="flex items-center gap-1.5 font-semibold text-amber-200">
+            <Calendar className="w-3.5 h-3.5" />
+            <span>
+              {eventDateObj.toLocaleString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+        <div className="space-y-2.5">
+          {/* Event Title */}
+          <h3 className="text-lg font-bold text-gray-900 group-hover:text-[#C49232] transition-colors leading-snug line-clamp-2">
+            {event.title}
+          </h3>
+
+          {/* Location & Details */}
+          <div className="space-y-1.5 text-xs text-gray-500">
+            {event.location && (
+              <div className="flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#C49232] shrink-0" />
+                <span className="truncate">{event.location}</span>
+              </div>
+            )}
+            <div className="flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[#C49232] shrink-0" />
+              <span>
+                {event.rsvpCount} RSVP{event.rsvpCount !== 1 ? 's' : ''}
+                {event.capacity ? ` · Limit ${event.capacity}` : ' · Unlimited'}
+              </span>
+            </div>
+          </div>
+
+          {/* Description snippet */}
+          {event.description && (
+            <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed pt-1">
+              {event.description}
+            </p>
+          )}
+        </div>
+
+        {/* Card Footer: Community Attribution + Full-width RSVP Button */}
+        <div className="pt-3.5 border-t border-gray-100 space-y-3">
+          <div className="flex items-center justify-between text-xs text-gray-500">
+            <span className="truncate">
+              Hosted by{' '}
+              <Link
+                href={`/community/${event.communitySlug}`}
+                className="font-bold text-gray-800 hover:text-[#C49232] transition-colors underline"
+              >
+                {event.communityName}
+              </Link>
+            </span>
+            {spotsLeft !== null && spotsLeft <= 5 && spotsLeft > 0 && (
+              <span className="text-red-500 font-bold text-[11px] shrink-0">
+                Only {spotsLeft} left
+              </span>
+            )}
+          </div>
+
+          <RsvpModal
+            eventId={event.id}
+            eventTitle={event.title}
+            eventDate={event.eventDate}
+            eventLocation={event.location || undefined}
+            eventSlug={event.slug}
+            spotsLeft={spotsLeft}
+            buttonClassName="w-full bg-[#C49232] hover:bg-[#b0832d] text-white font-bold py-3 px-5 rounded-full transition-all shadow-sm hover:shadow-md cursor-pointer flex items-center justify-center gap-2 text-xs uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
+          />
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function UpcomingEventsGrid({ initialEvents }: UpcomingEventsGridProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterTab, setFilterTab] = useState<'all' | 'this-month' | 'past'>('all');
@@ -75,11 +228,6 @@ export default function UpcomingEventsGrid({ initialEvents }: UpcomingEventsGrid
       (event.communityCountry && event.communityCountry.toLowerCase().includes(q))
     );
   });
-
-  const getFlag = (country?: string) => {
-    if (!country) return '🌐';
-    return countryFlags[country.trim().toLowerCase()] || '📍';
-  };
 
   return (
     <div className="space-y-8">
@@ -157,153 +305,9 @@ export default function UpcomingEventsGrid({ initialEvents }: UpcomingEventsGrid
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence>
-            {filteredEvents.map((event) => {
-              const eventDateObj = new Date(event.eventDate);
-              const isPast = eventDateObj < now;
-              const spotsLeft = event.capacity ? event.capacity - event.rsvpCount : null;
-
-              return (
-                <motion.div
-                  key={event.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                  className="bg-white rounded-3xl border border-gray-200/90 shadow-sm hover:shadow-xl hover:border-[#C49232]/40 transition-all duration-300 flex flex-col overflow-hidden group"
-                >
-                  {/* Cover Photo / Header Banner */}
-                  <div className="relative h-48 w-full bg-gradient-to-br from-[#1E1B18] via-slate-900 to-amber-950 overflow-hidden">
-                    {event.coverPhotoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={event.coverPhotoUrl}
-                        alt={event.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 flex items-center justify-center opacity-30">
-                        <Calendar className="w-20 h-20 text-amber-200/40" />
-                      </div>
-                    )}
-
-                    {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
-
-                    {/* Community Pill Floating at top */}
-                    <div className="absolute top-3.5 left-3.5 z-10">
-                      <Link
-                        href={`/community/${event.communitySlug}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[#1E1B18] hover:bg-white text-xs font-bold tracking-tight shadow-md transition-all hover:scale-105"
-                      >
-                        <span className="text-sm leading-none">{getFlag(event.communityCountry)}</span>
-                        <span className="truncate max-w-[170px]">{event.communityName}</span>
-                      </Link>
-                    </div>
-
-                    {/* Spots or Status Badge Floating top right */}
-                    <div className="absolute top-3.5 right-3.5 z-10">
-                      {isPast ? (
-                        <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-sm text-slate-300 text-[10px] font-bold uppercase tracking-wider">
-                          Past Event
-                        </span>
-                      ) : spotsLeft !== null && spotsLeft <= 5 && spotsLeft > 0 ? (
-                        <span className="px-2.5 py-1 rounded-full bg-red-500/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider animate-pulse">
-                          {spotsLeft} spots left!
-                        </span>
-                      ) : spotsLeft !== null && spotsLeft <= 0 ? (
-                        <span className="px-2.5 py-1 rounded-full bg-slate-800/90 backdrop-blur-sm text-red-300 text-[10px] font-bold uppercase tracking-wider">
-                          Full
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-1 rounded-full bg-[#C49232]/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider">
-                          RSVP Open
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Date Badge floating at bottom of image */}
-                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white text-xs">
-                      <div className="flex items-center gap-1.5 font-semibold text-amber-200">
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>
-                          {eventDateObj.toLocaleString('en-US', {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2.5">
-                      {/* Event Title */}
-                      <h3 className="text-lg font-bold text-gray-900 group-hover:text-[#C49232] transition-colors leading-snug line-clamp-2">
-                        {event.title}
-                      </h3>
-
-                      {/* Location & Details */}
-                      <div className="space-y-1.5 text-xs text-gray-500">
-                        {event.location && (
-                          <div className="flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-[#C49232] shrink-0" />
-                            <span className="truncate">{event.location}</span>
-                          </div>
-                        )}
-                        <div className="flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-[#C49232] shrink-0" />
-                          <span>
-                            {event.rsvpCount} RSVP{event.rsvpCount !== 1 ? 's' : ''}
-                            {event.capacity ? ` · Limit ${event.capacity}` : ' · Unlimited'}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Description snippet */}
-                      {event.description && (
-                        <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed pt-1">
-                          {event.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Card Footer: Community Attribution + Full-width RSVP Button */}
-                    <div className="pt-3.5 border-t border-gray-100 space-y-3">
-                      <div className="flex items-center justify-between text-xs text-gray-500">
-                        <span className="truncate">
-                          Hosted by{' '}
-                          <Link
-                            href={`/community/${event.communitySlug}`}
-                            className="font-bold text-gray-800 hover:text-[#C49232] transition-colors underline"
-                          >
-                            {event.communityName}
-                          </Link>
-                        </span>
-                        {spotsLeft !== null && spotsLeft <= 5 && spotsLeft > 0 && (
-                          <span className="text-red-500 font-bold text-[11px] shrink-0">
-                            Only {spotsLeft} left
-                          </span>
-                        )}
-                      </div>
-
-                      <RsvpModal
-                        eventId={event.id}
-                        eventTitle={event.title}
-                        eventDate={event.eventDate}
-                        eventLocation={event.location || undefined}
-                        eventSlug={event.slug}
-                        spotsLeft={spotsLeft}
-                        buttonClassName="w-full bg-[#C49232] hover:bg-[#b0832d] text-white font-bold py-3 px-5 rounded-full transition-all shadow-sm hover:shadow-md cursor-pointer flex items-center justify-center gap-2 text-xs uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
-                      />
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+            {filteredEvents.map((event) => (
+              <UpcomingEventCard key={event.id} event={event} />
+            ))}
           </AnimatePresence>
         </div>
       )}

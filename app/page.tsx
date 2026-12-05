@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Shirt, Music, Camera, Users, Hash, UserPlus, Share2 } from "lucide-react";
+import { ArrowDown, ArrowRight, Calendar, Plus, Sparkles, Shirt, Music, Camera, Users, Hash, UserPlus, Share2 } from "lucide-react";
 import HowItWorksTimeline from '@/components/how-it-works-timeline';
 import RecentCommunities from '@/components/recent-communities';
 import FeaturedNetwork from '@/components/featured-network';
 import CountUpStats from '@/components/count-up-stats';
+import { UpcomingEventCard } from '@/components/upcoming-events-grid';
+import { mapEventsWithCommunities } from '@/utils/events';
 import { createClient } from '@/utils/supabase/server'
 
 import flagsData from '@/utils/flags.json';
@@ -21,15 +23,37 @@ countryFlags["nuevo león méxico"] = "🇲🇽";
 export default async function WaveTheWhite() {
     const supabase = await createClient()
 
-    // Fetch all communities to calculate real-time stats
-    const { data: allCommunitiesData } = await supabase
-        .from('profiles')
-        .select('country, community_role')
-        .not('community_type', 'is', null)
-        .neq('community_type', '')
-        .or('is_hidden.is.null,is_hidden.eq.false')
+    // Fetch communities, founding communities, and upcoming published events in parallel
+    const [allCommunitiesRes, foundingProfilesRes, upcomingEventsRes] = await Promise.all([
+        supabase
+            .from('profiles')
+            .select('full_name, community_type, city, country, community_role')
+            .not('community_type', 'is', null)
+            .neq('community_type', '')
+            .or('is_hidden.is.null,is_hidden.eq.false'),
+        supabase
+            .from('profiles')
+            .select('id, full_name, community_type, city, country, community_photo_url, community_role, story')
+            .not('community_type', 'is', null)
+            .neq('community_type', '')
+            .or('is_hidden.is.null,is_hidden.eq.false')
+            .order('created_at', { ascending: true })
+            .limit(30),
+        supabase
+            .from('events')
+            .select('*, rsvps(id)')
+            .eq('is_published', true)
+            .gte('event_date', new Date().toISOString())
+            .order('event_date', { ascending: true })
+            .limit(6),
+    ]);
 
-    const allCommunities = allCommunitiesData || [];
+    const allCommunities = allCommunitiesRes.data || [];
+    const foundingCommunities = foundingProfilesRes.data || [];
+    const upcomingEvents = mapEventsWithCommunities(
+        upcomingEventsRes.data || [],
+        allCommunities
+    );
     
     const totalCommunities = allCommunities.length > 0 ? allCommunities.length : 0;
     
@@ -72,17 +96,6 @@ export default async function WaveTheWhite() {
     );
     const totalContinents = uniqueContinentsSet.size > 0 ? uniqueContinentsSet.size : 0;
 
-    // Fetch founding communities (the oldest ones)
-    const { data: foundingProfiles } = await supabase
-        .from('profiles')
-        .select('id, full_name, community_type, city, country, community_photo_url, community_role, story')
-        .not('community_type', 'is', null)
-        .neq('community_type', '')
-        .or('is_hidden.is.null,is_hidden.eq.false')
-        .order('created_at', { ascending: true })
-        .limit(30)
-
-    const foundingCommunities = foundingProfiles || [];
     const row1 = foundingCommunities.filter((_, i) => i % 2 === 0);
     const row2 = foundingCommunities.filter((_, i) => i % 2 !== 0);
 
@@ -208,6 +221,64 @@ export default async function WaveTheWhite() {
 
       {/* 
         ========================================
+        UPCOMING EVENTS SECTION
+        ========================================
+      */}
+      <section id="upcoming-events" className="w-full py-12 md:py-20 bg-white border-t border-gray-100">
+        <div className="container mx-auto px-4 md:px-6 max-w-7xl">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-10 gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[#C49232] font-bold text-xs uppercase tracking-[0.2em] mb-2">
+                <Sparkles className="w-3.5 h-3.5" /> The Movement in Motion
+              </span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-[#222222] tracking-tight">
+                Upcoming Events
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/events/create"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#C49232] hover:bg-[#b0832d] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-xs"
+              >
+                <Plus className="w-3.5 h-3.5" /> Host an Event
+              </Link>
+              <Link
+                href="/events"
+                className="inline-flex items-center gap-1.5 text-[#222222] hover:text-[#C49232] font-bold text-sm px-3 py-2 transition-colors"
+              >
+                See all events <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {upcomingEvents.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {upcomingEvents.map((event) => (
+                <UpcomingEventCard key={event.id} event={event} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-14 bg-[#FAF8F5] rounded-3xl border border-dashed border-gray-200 px-6">
+              <div className="w-12 h-12 rounded-full bg-amber-50 text-[#C49232] mx-auto flex items-center justify-center mb-3">
+                <Calendar className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-bold text-[#222222] mb-1.5">No upcoming events listed yet</h3>
+              <p className="text-sm text-gray-500 max-w-md mx-auto mb-5">
+                Hosting a skate session, run club, or workshop? Share it with the Young World network.
+              </p>
+              <Link
+                href="/events/create"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#222222] hover:bg-black text-white font-bold text-xs uppercase tracking-wider transition-colors"
+              >
+                <Plus className="w-4 h-4" /> Host an Event
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 
+        ========================================
         GLOBAL NETWORK STATS SECTION
         ========================================
       */}
@@ -235,88 +306,6 @@ export default async function WaveTheWhite() {
 
         </div>
       </section>
-
-      {/* 
-        ========================================
-        HAPPENING THIS WEEK SECTION
-        ========================================
-      */}
-      {false && (
-      <section id="events" className="w-full py-10 md:py-16 bg-[#FDFBF7]">
-        <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-6 md:mb-10 gap-4">
-            <h2 className="text-3xl md:text-4xl font-black text-[#222222] tracking-tight">
-              Happening this week
-            </h2>
-            <Link href="#" className="text-[#C49232] font-bold text-sm hover:underline flex items-center gap-1 pb-1">
-              See all events &rarr;
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Card 1 */}
-            <div className="bg-white rounded-[20px] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col group cursor-pointer hover:-translate-y-1 transition-transform duration-300">
-              <div className="relative h-48 bg-[#4d3b2b] p-4 m-3 rounded-2xl">
-                <div className="absolute top-4 left-4 bg-white rounded-xl py-1.5 px-3 flex flex-col items-center shadow-sm">
-                  <span className="text-lg font-black text-[#222222] leading-none">14</span>
-                  <span className="text-[9px] font-bold text-[#C49232] tracking-wider uppercase mt-1">JUN</span>
-                </div>
-              </div>
-              <div className="p-5 pt-2 flex flex-col flex-1">
-                <span className="text-[#C49232] text-[10px] font-bold uppercase tracking-widest mb-1.5">RUNNING</span>
-                <h3 className="text-[1.15rem] font-bold text-[#222222] mb-1 leading-tight">Saturday Sunrise Run</h3>
-                <p className="text-sm text-gray-500 font-medium mt-auto">Hycore Run Club &middot; Guwahati 🇮🇳</p>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className="bg-white rounded-[20px] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col group cursor-pointer hover:-translate-y-1 transition-transform duration-300">
-              <div className="relative h-48 bg-[#5c3727] p-4 m-3 rounded-2xl">
-                <div className="absolute top-4 left-4 bg-white rounded-xl py-1.5 px-3 flex flex-col items-center shadow-sm">
-                  <span className="text-lg font-black text-[#222222] leading-none">15</span>
-                  <span className="text-[9px] font-bold text-[#C49232] tracking-wider uppercase mt-1">JUN</span>
-                </div>
-              </div>
-              <div className="p-5 pt-2 flex flex-col flex-1">
-                <span className="text-[#C49232] text-[10px] font-bold uppercase tracking-widest mb-1.5">SKATE</span>
-                <h3 className="text-[1.15rem] font-bold text-[#222222] mb-1 leading-tight">Open Skate Jam</h3>
-                <p className="text-sm text-gray-500 font-medium mt-auto">Girlskate Nairobi &middot; Nairobi 🇰🇪</p>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="bg-white rounded-[20px] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col group cursor-pointer hover:-translate-y-1 transition-transform duration-300">
-              <div className="relative h-48 bg-[#2f423b] p-4 m-3 rounded-2xl">
-                <div className="absolute top-4 left-4 bg-white rounded-xl py-1.5 px-3 flex flex-col items-center shadow-sm">
-                  <span className="text-lg font-black text-[#222222] leading-none">16</span>
-                  <span className="text-[9px] font-bold text-[#C49232] tracking-wider uppercase mt-1">JUN</span>
-                </div>
-              </div>
-              <div className="p-5 pt-2 flex flex-col flex-1">
-                <span className="text-[#C49232] text-[10px] font-bold uppercase tracking-widest mb-1.5">DANCE</span>
-                <h3 className="text-[1.15rem] font-bold text-[#222222] mb-1 leading-tight">Breaking Cypher Night</h3>
-                <p className="text-sm text-gray-500 font-medium mt-auto">Goma Breaking &middot; Goma 🇨🇩</p>
-              </div>
-            </div>
-
-            {/* Card 4 */}
-            <div className="bg-white rounded-[20px] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col group cursor-pointer hover:-translate-y-1 transition-transform duration-300">
-              <div className="relative h-48 bg-[#2d283c] p-4 m-3 rounded-2xl">
-                <div className="absolute top-4 left-4 bg-white rounded-xl py-1.5 px-3 flex flex-col items-center shadow-sm">
-                  <span className="text-lg font-black text-[#222222] leading-none">18</span>
-                  <span className="text-[9px] font-bold text-[#C49232] tracking-wider uppercase mt-1">JUN</span>
-                </div>
-              </div>
-              <div className="p-5 pt-2 flex flex-col flex-1">
-                <span className="text-[#C49232] text-[10px] font-bold uppercase tracking-widest mb-1.5">ROLLER</span>
-                <h3 className="text-[1.15rem] font-bold text-[#222222] mb-1 leading-tight">Sunset Roll Meetup</h3>
-                <p className="text-sm text-gray-500 font-medium mt-auto">Roller Dolls &middot; Monterrey 🇲🇽</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      )}
 
       {/* 
         ========================================
