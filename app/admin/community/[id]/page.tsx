@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { updateCommunity } from './actions'
 import { ArrowLeft } from 'lucide-react'
 import AdminImageUrlInput from '@/components/admin-image-url-input'
+import AdminSubmitButton from '@/components/admin-submit-button'
 
 export default async function EditCommunityPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
@@ -184,9 +185,7 @@ export default async function EditCommunityPage({ params }: { params: Promise<{ 
                             <Link href="/admin" className="px-5 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
                                 Cancel
                             </Link>
-                            <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2.5 rounded-lg transition-colors shadow-sm">
-                                Save Changes
-                            </button>
+                            <AdminSubmitButton label="Save Changes" pendingLabel="Saving Changes..." />
                         </div>
                     </form>
                 </div>
