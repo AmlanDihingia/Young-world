@@ -191,8 +191,8 @@ export async function verifyOtpAndCreateEventAction({
     const shortHash = Date.now().toString(36).slice(-4) + Math.random().toString(36).substring(2, 5);
     const slug = `${baseSlug}-${shortHash}`;
 
-    // 4. Insert Event as draft (Admin Approval required)
-    const { data: newEvent, error: insertError } = await supabase
+    // 4. Insert Event as draft (Admin Approval required; omit .select() so anon insert doesn't require SELECT RLS on unpublished rows)
+    const { error: insertError } = await supabase
       .from('events')
       .insert({
         slug,
@@ -207,9 +207,7 @@ export async function verifyOtpAndCreateEventAction({
         organizer_email: cleanEmail,
         is_published: false, // Requires Admin Approval
         is_verified: true,
-      })
-      .select('id, slug, title')
-      .single();
+      });
 
     if (insertError) {
       console.error('Event insert error:', insertError);
